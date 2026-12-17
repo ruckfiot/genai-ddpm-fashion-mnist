@@ -60,7 +60,7 @@ Détails et figures : [`notebooks/01_donnees.ipynb`](notebooks/01_donnees.ipynb)
 **Deux réglages comparés**, identiques sauf le **calendrier de bruit** :
 [`configs/linear.yaml`](configs/linear.yaml) (β linéaire, article DDPM) et
 [`configs/cosine.yaml`](configs/cosine.yaml) (ᾱ cosinus, Nichol & Dhariwal 2021).
-Un troisième réglage, sans réentraînement, est étudié à la génération : le poids de guidage *w* (0 à 5).
+Un troisième réglage, sans réentraînement, est étudié à la génération : le poids de guidage *w* (0, 1, 2 et 4).
 
 ## 4. Installation et exécution
 ### Sur Google Colab (recommandé, GPU)
@@ -82,13 +82,17 @@ python -m src.sample --run checkpoints/ddpm_cosine --classe Basket --n 16 --guid
 python app/app.py                                          # interface web Gradio (facultative)
 ```
 `--classe` accepte un nom de classe, un indice 0-9, `toutes` ou `aucune`.
+Sur CPU (sans GPU), générer 4 images prend environ 1 minute (1 000 étapes de débruitage).
+
+Les poids fournis dans `checkpoints/` sont stockés en float16 (`scripts/export_poids.py`) pour rester
+sous la taille conseillée par GitHub ; ils sont rechargés en float32, ce qui ne change pas la génération.
 
 ### Structure du dépôt
 ```
 configs/       les deux configurations comparées (hyperparamètres + graine)
 src/           code : données, U-Net, diffusion, entraînement, génération, classifieur et mesures d'évaluation
 notebooks/     les 4 notebooks, dans l'ordre d'exécution
-checkpoints/   poids EMA des modèles entraînés + config + historique
+checkpoints/   poids EMA des modèles entraînés (float16, 13 Mo chacun) + config + historique
 results/       figures et mesures (metrics.json, CSV)
 app/           interface Gradio facultative
 ```
