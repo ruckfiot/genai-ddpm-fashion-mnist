@@ -179,8 +179,14 @@ défaut (on demande une catégorie précise) et laisse le choix à l'utilisateur
 ### Contributions
 | Membre | Contributions |
 |---|---|
-| Hugo BEN OLIEL | à compléter |
-| Téano LETEURTRE | à compléter |
+| Hugo BEN OLIEL | Choix du sujet, du dataset Kaggle et vérification de la licence (notebook 01)
+Écriture du modèle U-Net et du processus de diffusion (src/)
+Entraînement des 2 réglages, linéaire et cosinus, avec les courbes de perte (notebook 02) |
+| Téano LETEURTRE | Préparation des données et séparation entraînement/test (notebook 01)
+Évaluation : classifieur, distance de Fréchet, plus proches voisins, diversité (notebook 03)
+Démo interactive (notebook 04) |
+| à deux | README : Hugo rédige la méthode, Téano les résultats et les limites
+Test de reproductibilité sur un Colab vierge, chacun sur son compte |
 
 ### Références
 - J. Ho, A. Jain, P. Abbeel. *Denoising Diffusion Probabilistic Models*. NeurIPS 2020.
