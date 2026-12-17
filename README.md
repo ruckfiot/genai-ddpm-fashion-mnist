@@ -70,7 +70,7 @@ données, modèles et résultats dans `MyDrive/GenAI_DDPM` : une déconnexion ne
 | Notebook | Contenu | Durée (L4) |
 |---|---|---|
 | [01_donnees](notebooks/01_donnees.ipynb) | problématique, dataset, découpage, processus de bruitage | 1 min |
-| [02_entrainement](notebooks/02_entrainement.ipynb) | architecture, entraînement des 2 configurations, courbes de perte | ≈ 40 min |
+| [02_entrainement](notebooks/02_entrainement.ipynb) | architecture, entraînement des 2 configurations, courbes de perte | ≈ 66 min |
 | [03_evaluation](notebooks/03_evaluation.ipynb) | génération non triée, mesures, voisins, débruitage, effet de *w* | ≈ 45 min |
 | [04_demo](notebooks/04_demo.ipynb) | **POC** : interface interactive avec le modèle fourni dans `checkpoints/` | 1 min |
 
@@ -94,10 +94,82 @@ app/           interface Gradio facultative
 ```
 
 ## 5. Résultats
-> Section complétée après l'exécution complète sur Colab.
+Exécution complète sur Google Colab Pro, GPU **NVIDIA L4** (22 Go), PyTorch 2.14, CUDA 13.0.
+Données téléchargées depuis Kaggle. Toutes les valeurs ci-dessous viennent de
+[`results/metrics.json`](results/metrics.json) et des notebooks exécutés.
+
+### Entraînement
+| Réglage | Paramètres | Pas | Durée (L4) | Mémoire GPU max | MSE validation finale (EMA) |
+|---|---|---|---|---|---|
+| linéaire | 6,47 M | 17 160 | 32,7 min | 1,9 Go | 0,0344 |
+| cosinus | 6,47 M | 17 160 | 33,2 min | 1,9 Go | 0,0627 |
+
+![Courbes de perte](results/nb2_courbes_perte.png)
+
+Les courbes convergent sans sur-apprentissage (validation ≈ train). Les deux MSE ne sont **pas comparables**
+entre elles : avec le cosinus, davantage de pas ont un bruit modéré, plus difficile à prédire. On compare donc
+les réglages sur les images générées.
+
+### Échantillons non triés
+Les 10 premières images générées de chaque classe, sans aucune sélection (calendrier cosinus, *w* = 2) :
+
+![Échantillons non triés](results/nb3_echantillons_non_tries.png)
+
+### Débruitage pas à pas
+La silhouette apparaît vers t ≈ 400-300, les détails (motifs, contours) seulement dans les 100 derniers pas.
+
+![Débruitage](results/nb3_debruitage.png)
+
+### Mesures (1 000 images non triées par modèle, *w* = 2)
+| Mesure | Linéaire | Cosinus | Référence réelle |
+|---|---|---|---|
+| Classe respectée (classifieur indépendant) | **99,2 %** | 98,4 % | 93,3 % (précision du classifieur sur le vrai test) |
+| FD-CNN vers le test (bas = mieux) | 66,7 | **60,1** | 4,6 (train réel vs test réel) |
+| Distance médiane au plus proche voisin du train | 3,31 | 3,29 | 3,46 (vraies images de test) |
+| Part d'images plus proches du train que 95 % du vrai test | 2,9 % | 3,2 % | 5 % par construction |
+| Diversité intra-classe | 7,69 | 7,74 | 8,69 |
+| Temps de génération (L4, guidage inclus) | 0,66 s/image | 0,66 s/image | |
+
+- **Qualité** : les deux modèles produisent des vêtements reconnaissables de la classe demandée. La seule classe
+  en dessous de 95 % est *Chemise* (88-92 %), que le classifieur confond aussi sur de vraies images avec T-shirt, pull et manteau.
+- **Nouveauté** : les images générées ne sont pas plus proches du train que de vraies images inédites (2,9-3,2 % sous le
+  seuil, contre 5 % attendus pour des images réelles). Les 5 cas les plus proches sont des pantalons, la classe la plus
+  uniforme ; ce sont des quasi-doublons plausibles, pas des copies exactes.
+- **Calendrier** : le cosinus donne un FD-CNN un peu meilleur (60 contre 67) et une diversité légèrement plus élevée ;
+  il est retenu pour la démo. L'écart reste faible à cette résolution.
+
+![Plus proches voisins](results/nb3_voisins.png)
+![Distances aux plus proches voisins](results/nb3_distances_voisins.png)
+
+### Effet du guidage *w* (modèle cosinus, 500 images par valeur)
+| *w* | Classe respectée | FD-CNN | Diversité intra-classe |
+|---|---|---|---|
+| 0 (sans condition) | 11 % (hasard ≈ 10 %) | 41,0 | 11,3 (classes mélangées) |
+| 1 | 92,4 % | **21,2** | 8,31 |
+| 2 | 99,0 % | 65,3 | 7,67 |
+| 4 | 100 % | 138,1 | 7,48 |
+
+![Effet du guidage](results/nb3_guidage.png)
+
+C'est le compromis classique du classifier-free guidance : plus *w* est grand, plus les images sont typiques de
+leur classe, mais moins elles sont variées. **w = 1** reproduit le mieux la distribution réelle (FD-CNN le plus bas,
+diversité la plus proche du réel), **w = 2** garantit presque toujours la bonne classe. La démo utilise *w* = 2 par
+défaut (on demande une catégorie précise) et laisse le choix à l'utilisateur.
 
 ## 6. Limites et améliorations
-> Section complétée après l'exécution complète sur Colab.
+- **Mesures** : le FD-CNN dépend du petit classifieur entraîné ici et de la taille des lots (1 000 ou 500 images),
+  ce qui le biaise vers le haut ; il sert à comparer nos réglages entre eux, pas à se comparer aux FID publiés.
+  La distance en pixels au plus proche voisin ne détecte pas une copie décalée ou retournée.
+- **Résolution et domaine** : 28×28 en niveaux de gris ; les motifs fins (imprimés, logos) sont simplifiés ou flous.
+- **Diversité** : avec *w* = 2, la diversité intra-classe (7,7) reste inférieure au réel (8,7) : le guidage réduit la variété.
+- **Lenteur** : 1 000 passages du réseau par image (0,66 s/image sur L4, 1-2 min pour 16 images sur CPU).
+  Un échantillonneur DDIM (50 pas) accélérerait la génération d'un facteur ~20.
+- **Expériences** : une seule graine d'entraînement par réglage, faute de temps de calcul ; l'écart linéaire / cosinus
+  devrait être confirmé sur plusieurs graines.
+- **Incident** : une première exécution de l'évaluation en float32 était trop lente (≈ 4 h estimées). Elle a été
+  relancée avec une génération en bfloat16 et des lots plus petits (1 000 images par modèle au lieu de 3 000).
+- **Pistes** : DDIM, prédiction de *v* au lieu de ε, entraînement plus long, plus grande résolution (Fashion-MNIST
+  agrandi ou autre dataset), guidage variable selon le pas.
 
 ## 7. Contributions, sources et outils
 ### Contributions

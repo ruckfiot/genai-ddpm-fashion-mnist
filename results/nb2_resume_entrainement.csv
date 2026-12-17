@@ -1,0 +1,3 @@
+config,paramètres,pas,durée (min),mémoire GPU max (Go),val EMA finale,GPU,source données
+linear,6472705,17160,32.7,1.94,0.0344,NVIDIA L4,kaggle
+cosine,6472705,17160,33.2,1.94,0.0627,NVIDIA L4,kaggle

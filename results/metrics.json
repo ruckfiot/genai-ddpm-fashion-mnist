@@ -1,0 +1,119 @@
+{
+  "classifieur_precision_test": 0.9331,
+  "reference_reelle": {
+    "precision_classifieur_test": 0.929,
+    "fd_cnn_train_vs_test": 4.567512027475914,
+    "nn_test_vers_train_mediane": 3.45513916015625,
+    "nn_test_vers_train_p5": 1.9351941347122192,
+    "diversite_intra_classe_test": 8.694128322601319
+  },
+  "configs": {
+    "linear": {
+      "nb_images": 1000,
+      "classe_respectee": 0.992,
+      "classe_respectee_par_classe": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 0.92,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0
+      },
+      "fd_cnn_vs_test": 66.70369217869302,
+      "nn_train_mediane": 3.314533233642578,
+      "nn_train_min": 1.5531949996948242,
+      "part_sous_p5_test": 0.029,
+      "diversite_intra_classe": 7.688942813873291,
+      "diversite_par_classe": {
+        "0": 6.675151348114014,
+        "1": 5.73545503616333,
+        "2": 8.220266342163086,
+        "3": 7.1909871101379395,
+        "4": 7.779473781585693,
+        "5": 8.29145622253418,
+        "6": 8.236237525939941,
+        "7": 5.865908622741699,
+        "8": 10.71343994140625,
+        "9": 8.181052207946777
+      },
+      "secondes_par_image": 0.6599240567684174
+    },
+    "cosine": {
+      "nb_images": 1000,
+      "classe_respectee": 0.984,
+      "classe_respectee_par_classe": {
+        "0": 0.98,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 0.98,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 0.88,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0
+      },
+      "fd_cnn_vs_test": 60.10418208350211,
+      "nn_train_mediane": 3.2868354320526123,
+      "nn_train_min": 1.2800108194351196,
+      "part_sous_p5_test": 0.032,
+      "diversite_intra_classe": 7.741505670547485,
+      "diversite_par_classe": {
+        "0": 6.543155193328857,
+        "1": 5.8261518478393555,
+        "2": 8.544898986816406,
+        "3": 7.117575645446777,
+        "4": 7.881982326507568,
+        "5": 8.418843269348145,
+        "6": 8.350445747375488,
+        "7": 6.029419422149658,
+        "8": 10.654475212097168,
+        "9": 8.04810905456543
+      },
+      "secondes_par_image": 0.6597044341564179
+    }
+  },
+  "config_retenue": "cosine",
+  "guidage": {
+    "0.0": {
+      "classe_respectee": 0.11,
+      "fd_cnn_vs_test": 40.976739854661446,
+      "diversite_intra_classe": 11.289102363586426,
+      "nn_train_mediane": 3.592709541320801
+    },
+    "1.0": {
+      "classe_respectee": 0.924,
+      "fd_cnn_vs_test": 21.183025151974107,
+      "diversite_intra_classe": 8.314323043823242,
+      "nn_train_mediane": 3.449342727661133
+    },
+    "2.0": {
+      "classe_respectee": 0.99,
+      "fd_cnn_vs_test": 65.32107177223497,
+      "diversite_intra_classe": 7.665968990325927,
+      "nn_train_mediane": 3.2669475078582764
+    },
+    "4.0": {
+      "classe_respectee": 1.0,
+      "fd_cnn_vs_test": 138.1100646898517,
+      "diversite_intra_classe": 7.480166721343994,
+      "nn_train_mediane": 3.333763599395752
+    }
+  },
+  "n_par_classe": 100,
+  "w": 2.0,
+  "environnement": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "plateforme": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "nb_coeurs_cpu": 12,
+    "gpu": "NVIDIA L4",
+    "memoire_gpu_go": 22.0,
+    "cuda": "13.0"
+  }
+}
