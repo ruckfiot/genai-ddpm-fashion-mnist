@@ -1,0 +1,13 @@
+# Testé avec Python 3.12 (Google Colab) ; PyTorch avec CUDA conseillé pour l'entraînement
+torch>=2.3
+torchvision>=0.18
+numpy
+pandas
+matplotlib
+pillow
+pyyaml
+tqdm
+kagglehub
+ipywidgets
+# facultatif : interface web locale (app/app.py)
+gradio

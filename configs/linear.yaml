@@ -1,0 +1,23 @@
+# Réglage « linear » : seul le calendrier de bruit change entre les deux configurations.
+name: ddpm_linear
+seed: 42
+# Données
+val_size: 5000          # images du train réservées à la validation
+# Diffusion
+schedule: linear
+T: 1000                 # nombre de pas de bruitage
+# Réseau (U-Net)
+base_channels: 64
+channel_mults: [1, 2, 2]   # 28x28 -> 14x14 -> 7x7
+num_res_blocks: 2
+dropout: 0.1
+# Classifier-free guidance
+p_uncond: 0.1           # part des exemples vus sans leur classe
+guidance: 2.0           # poids w utilisé pour les grilles de suivi
+# Optimisation
+epochs: 40
+batch_size: 128
+lr: 0.0002
+warmup_steps: 1000
+ema_decay: 0.9995
+sample_every: 10
