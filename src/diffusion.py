@@ -69,9 +69,13 @@ class GaussianDiffusion:
         """ε guidé : ε_nul + w (ε_classe - ε_nul). w = 1 : conditionnel pur ; w > 1 : on
         pousse plus fort vers la classe (images plus typiques, moins variées)."""
         null = torch.full_like(y, model.num_classes)
-        if guidance == 1.0:
-            return model(x, t, y)
-        eps = model(torch.cat([x, x]), torch.cat([t, t]), torch.cat([y, null]))
+        # bfloat16 sur GPU : génération ~2x plus rapide (1 000 passages du réseau par image)
+        with torch.autocast(x.device.type, dtype=torch.bfloat16, enabled=x.device.type == "cuda"):
+            if guidance == 1.0:
+                return model(x, t, y).float()
+            if guidance == 0.0:
+                return model(x, t, null).float()
+            eps = model(torch.cat([x, x]), torch.cat([t, t]), torch.cat([y, null])).float()
         e_c, e_u = eps.chunk(2)
         return e_u + guidance * (e_c - e_u)
 

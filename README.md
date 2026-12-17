@@ -71,7 +71,7 @@ données, modèles et résultats dans `MyDrive/GenAI_DDPM` : une déconnexion ne
 |---|---|---|
 | [01_donnees](notebooks/01_donnees.ipynb) | problématique, dataset, découpage, processus de bruitage | 1 min |
 | [02_entrainement](notebooks/02_entrainement.ipynb) | architecture, entraînement des 2 configurations, courbes de perte | ≈ 40 min |
-| [03_evaluation](notebooks/03_evaluation.ipynb) | génération non triée, mesures, voisins, débruitage, effet de *w* | ≈ 25 min |
+| [03_evaluation](notebooks/03_evaluation.ipynb) | génération non triée, mesures, voisins, débruitage, effet de *w* | ≈ 45 min |
 | [04_demo](notebooks/04_demo.ipynb) | **POC** : interface interactive avec le modèle fourni dans `checkpoints/` | 1 min |
 
 ### En local
